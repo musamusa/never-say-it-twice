@@ -1,0 +1,54 @@
+{
+  "description": "never-say-it-twice: project memory that survives sessions, scoped rule injection, and blocks for repeated violations",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/nst.py", "session-start"] }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/nst.py", "on-prompt"] }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/nst.py", "pre-tool"] }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/nst.py", "on-tool-result"] }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/nst.py", "on-tool-result"] }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "timeout": 30,
+            "continueOnBlock": true,
+            "prompt": "You check whether a Claude Code turn saved what it learned. Look at $ARGUMENTS. If this turn contains a new decision, rule, correction of an old rule, or a failed command, and no nst.py add or render ran, return {\"ok\": false, \"reason\": \"Run python3 $CLAUDE_PLUGIN_ROOT/scripts/nst.py add with type, text, why, source, applies-to, tool, pattern, path-glob, and retire-when, then render. Same topic must replace the old record.\"}. If nothing new was agreed and no command failed, or the save already happened, return {\"ok\": true}. Answer with the JSON object only."
+          }
+        ]
+      }
+    ]
+  }
+}

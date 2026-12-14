@@ -1,5 +1,5 @@
 {
   "name": "never-say-it-twice",
   "version": "0.1.0",
-  "description": "My entry for the Never say it twice challenge."
+  "description": "Remembers project decisions with who said them and why, retires stale rules when the code moves, injects a rule only where it applies, learns from failed commands, and blocks a repeated violation."
 }

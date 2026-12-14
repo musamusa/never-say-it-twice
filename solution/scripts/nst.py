@@ -496,12 +496,26 @@ def failure_text(data):
     return None
 
 
+READ_COMMANDS = {"cat", "ls", "head", "tail", "less", "more", "stat", "wc", "file"}
+
+
+def missing_file_read(tool, tool_input, error):
+    """A read of a path that does not exist yet. It says nothing durable about the project, so it is no lesson."""
+    if tool == "Read":
+        return "does not exist" in error or "No such file or directory" in error
+    words = str(tool_input.get("command", "")).split()
+    if tool != "Bash" or not words or words[0] not in READ_COMMANDS:
+        return False
+    lines = [l for l in error.splitlines() if l.strip() and not l.startswith("Exit code")]
+    return bool(lines) and all("No such file or directory" in l for l in lines)
+
+
 def on_tool_result(root, data):
     event = data.get("hook_event_name") or "PostToolUse"
     tool_input = data.get("tool_input") or {}
     error = failure_text(data)
     context = []
-    if error is not None:
+    if error is not None and not missing_file_read(data.get("tool_name", ""), tool_input, error):
         command = tool_input.get("command") or tool_input.get("file_path") or ""
         append_inbox(root, {"ts": now(), "kind": "failed_command", "tool": data.get("tool_name", ""),
                             "command": str(command), "error": error[-1500:]})

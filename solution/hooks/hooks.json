@@ -4,14 +4,28 @@
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/nst.py", "session-start"] }
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/nst.py",
+              "session-start"
+            ]
+          }
         ]
       }
     ],
     "UserPromptSubmit": [
       {
         "hooks": [
-          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/nst.py", "on-prompt"] }
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/nst.py",
+              "on-prompt"
+            ]
+          }
         ]
       }
     ],
@@ -19,7 +33,14 @@
       {
         "matcher": "Bash|Edit|Write",
         "hooks": [
-          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/nst.py", "pre-tool"] }
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/nst.py",
+              "pre-tool"
+            ]
+          }
         ]
       }
     ],
@@ -27,14 +48,28 @@
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/nst.py", "on-tool-result"] }
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/nst.py",
+              "on-tool-result"
+            ]
+          }
         ]
       }
     ],
     "PostToolUseFailure": [
       {
         "hooks": [
-          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/nst.py", "on-tool-result"] }
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/nst.py",
+              "on-tool-result"
+            ]
+          }
         ]
       }
     ],
@@ -45,7 +80,7 @@
             "type": "prompt",
             "timeout": 30,
             "continueOnBlock": true,
-            "prompt": "You check whether a Claude Code turn saved what it learned. Look at $ARGUMENTS. If this turn contains a new decision, rule, correction of an old rule, or a failed command, and no nst.py add or render ran, return {\"ok\": false, \"reason\": \"Run python3 $CLAUDE_PLUGIN_ROOT/scripts/nst.py add with type, text, why, source, applies-to, tool, pattern, path-glob, and retire-when, then render. Same topic must replace the old record.\"}. If nothing new was agreed and no command failed, or the save already happened, return {\"ok\": true}. Answer with the JSON object only."
+            "prompt": "You decide whether a Claude Code turn left a durable project fact unsaved. The hook input is $ARGUMENTS. A save is required only when the turn agreed a decision, stated a new rule or corrected an old one, or had a command fail in a way that shows how this project is meant to be run (for example the wrong test, build, or install command). A read of a file or folder that does not exist yet (cat, ls, head, tail, or Read of a missing path, \"No such file or directory\") never requires a save, and neither do typos or failures fixed in the same turn by creating the missing file. If a save is required and nst.py add followed by render did not run in this turn, return {\"ok\": false, \"reason\": \"<one sentence naming what to save>\"}, for example {\"ok\": false, \"reason\": \"Save the lesson that tests run with pnpm test, not npm test, with nst.py add, then render.\"}. Write your own sentence about this turn and never copy these instructions into the reason. Otherwise return {\"ok\": true}. Answer with the JSON object only."
           }
         ]
       }

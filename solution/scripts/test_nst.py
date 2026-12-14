@@ -194,6 +194,28 @@ class TestToolResult(Project):
         self.assertEqual(entry["command"], "make deploy")
         self.assertNotIn(FAKE_SK, entry["error"])
 
+    def test_only_real_failures_become_lessons(self):
+        cases = [
+            ("cat of a missing file", "Bash", {"command": "cat src/api/handlers.js"},
+             "Exit code 1\ncat: src/api/handlers.js: No such file or directory", False),
+            ("ls of a missing folder", "Bash", {"command": "ls src/api"},
+             "Exit code 1\nls: src/api: No such file or directory", False),
+            ("Read of a missing file", "Read", {"file_path": "src/api/handlers.js"}, "File does not exist.", False),
+            ("wrong test command", "Bash", {"command": "npm test"},
+             "Exit code 1\nnpm error Missing script: \"test\"", True),
+            ("missing file inside a real run", "Bash", {"command": "node src/api/server.js"},
+             "Exit code 1\nError: Cannot find module 'src/api/handlers.js'", True),
+        ]
+        for name, tool, tool_input, error, recorded in cases:
+            with self.subTest(name):
+                inbox = os.path.join(self.root, ".never-twice", "inbox.jsonl")
+                if os.path.exists(inbox):
+                    os.remove(inbox)
+                out = self.hook("on-tool-result", {"hook_event_name": "PostToolUseFailure", "tool_name": tool,
+                                                   "tool_input": tool_input, "error": error})
+                self.assertEqual(os.path.exists(inbox), recorded)
+                self.assertEqual(out is not None, recorded)
+
 
 class TestInboxReplay(Project):
     def session_context(self):
